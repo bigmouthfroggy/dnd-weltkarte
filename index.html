@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&D Weltkarte - Drakoria</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    
+    <!-- Deine CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>🗺️ Weltkarte – Drakoria</h1>
+        <p>Erkunde die Welt deiner D&D-Kampagne</p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Karte -->
+        <div id="map" class="map-container"></div>
+        
+        <!-- Sidebar mit Info -->
+        <aside class="sidebar">
+            <h3>Orte</h3>
+            <ul id="locationsList" class="locations-list"></ul>
+        </aside>
+    </main>
+
+    <!-- Dunkler Hintergrund hinter dem Pop-up -->
+    <div class="popup-overlay hidden"></div>
+
+    <!-- Pop-Up für Ort-Details -->
+    <div id="popup" class="popup hidden">
+        <div class="popup-content">
+            <button class="popup-close" id="closePopup">✕</button>
+            <h2 id="popupTitle">Ortname</h2>
+            <p id="popupDescription">Beschreibung</p>
+
+            <h3 class="popup-section">Lokale</h3>
+            <ul id="popupEstablishments" class="npcs-list"></ul>
+
+            <h3 class="popup-section">NPCs</h3>
+            <ul id="popupNpcs" class="npcs-list"></ul>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 D&D Weltkarte | Kampagne: Drakoria</p>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    
+    <!-- Dein JS -->
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+/**
+ * D&D Weltkarten-Script
+ * 
+ * Funktionen:
+ * - Leaflet-Karte initialisieren
+ * - Marker platzieren
+ * - Pop-ups öffnen/schließen
+ * - Sidebar befüllen
+ */
+
+// ====================
+// SUPABASE-EINSTELLUNGEN
+// ====================
+
+const SUPABASE_URL = 'https://ssbgogjyykfgssjzsjbm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_woiWE5TKVbXTSzPtKi7lFw_Jce70IrT';
+
+// ==================== 
+// INITIALISIERUNG
+// ====================
+
+let currentLocation = null;
+
+// ==================== 
+// LEAFLET-KARTE INITIALISIEREN
+// ====================
+
+/**
+ * Initialisiert die Leaflet-Karte
+ * 
+ * WAS PASSIERT:
+ * - Erstellt eine Karte mit Leaflet
+ * - Setzt die Ansicht auf Test-Koordinaten
+ * - Fügt einen einfachen Hintergrund hinzu
+ */
+function initMap() {
+    // Karte erstellen (im Element mit id="map")
+    const map = L.map('map', {
+        crs: L.CRS.Simple,  // Wichtig: einfaches 2D-Koordinatensystem
+        maxZoom: 2,  // max. 4-fach vergrössern, sonst wird das Bild verpixelt
+        minZoom: -2  // negative Zoomstufen = herauszoomen (bei L.CRS.Simple erlaubt)
+    });
+
+    // Grösse des Kartenbilds in Pixeln
+    // Anpassung: Bei einem anderen Kartenbild nur diese zwei Zahlen ändern!
+    const imageWidth = 1438;
+    const imageHeight = 1094;
+
+    // Kartengrenzen: von [0, 0] bis [Höhe, Breite] – Reihenfolge bei Leaflet: [y, x]
+    const bounds = [[0, 0], [imageHeight, imageWidth]];
+
+    // Das Kartenbild als Hintergrund-Ebene auf die Karte legen
+    L.imageOverlay('images/drakoria-karte.png', bounds).addTo(map);
+
+    // Ganze Karte anzeigen und verhindern, dass man sie aus dem Bild schiebt
+    map.fitBounds(bounds);
+    map.setMaxBounds(bounds);
+
+    return map;
+}
+
+// ==================== 
+// MARKER PLATZIEREN
+// ====================
+
+/**
+ * Platziert Marker für alle Orte auf der Karte
+ * 
+ * WAS PASSIERT:
+ * - Für jeden Ort wird ein Marker erstellt
+ * - Marker haben Popups
+ * - Beim Klick: Pop-Up öffnet sich
+ */
+function addMarkers(map, locations) {
+    locations.forEach(location => {
+        // Marker erstellen
+        const marker = L.circleMarker(
+            [location.pixel_y, location.pixel_x],  // Koordinaten
+            {
+                radius: 10,
+                fillColor: '#C59B47',          // Gold
+                color: '#F3EBD8',              // Pergament-Rand
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.8
+            }
+        ).addTo(map);
+
+        // Click-Event: Pop-UP öffnen
+        marker.on('click', () => {
+            openPopup(location);
+        });
+
+        // Tooltip (Hover-Text)
+        marker.bindTooltip(location.name, {
+            permanent: false,
+            direction: 'top'
+        });
+    });
+}
+
+// ==================== 
+// POP-UP FUNKTIONEN
+// ====================
+
+/**
+ * Öffnet ein Pop-UP mit Ort-Details
+ */
+function openPopup(location) {
+    currentLocation = location;
+
+    // Pop-UP mit Daten füllen
+    document.getElementById('popupTitle').textContent = location.name;
+    document.getElementById('popupDescription').textContent = location.description;
+
+    // NPCs-Liste füllen
+    const npcsList = document.getElementById('popupNpcs');
+    npcsList.innerHTML = '';
+    
+    if (location.npcs && location.npcs.length > 0) {
+
+        location.npcs.forEach(npc => {
+            const li = document.createElement('li');
+            li.innerHTML = `<strong>${npc.name}</strong> (${npc.race})`;
+            npcsList.appendChild(li);
+        });
+    } else {
+        const li = document.createElement('li');
+        li.textContent = 'Keine NPCs eingetragen';
+        npcsList.appendChild(li);
+    }
+
+        // Lokale-Liste füllen
+    const lokaleList = document.getElementById('popupEstablishments');
+    lokaleList.innerHTML = '';
+
+    if (location.establishments && location.establishments.length > 0) {
+        location.establishments.forEach(lokal => {
+            const li = document.createElement('li');
+
+            let text = `<strong>${lokal.name}</strong>`;
+            if (lokal.type) {
+                text += ` (${lokal.type})`;
+            }
+            if (lokal.description) {
+                text += ` – ${lokal.description}`;
+            }
+
+            li.innerHTML = text;
+            lokaleList.appendChild(li);
+        });
+    } else {
+        const li = document.createElement('li');
+        li.textContent = 'Keine Lokale eingetragen';
+        lokaleList.appendChild(li);
+    }
+
+    // Pop-UP sichtbar machen
+    document.getElementById('popup').classList.remove('hidden');
+    document.querySelector('.popup-overlay').classList.remove('hidden');
+}
+
+/**
+ * Schließt das Pop-UP
+ */
+function closePopup() {
+    document.getElementById('popup').classList.add('hidden');
+    document.querySelector('.popup-overlay').classList.add('hidden');
+    currentLocation = null;
+}
+
+// ==================== 
+// SIDEBAR FÜLLEN
+// ====================
+
+/**
+ * Füllt die Sidebar mit Liste aller Orte
+ * Beim Klick öffnet sich das Pop-UP
+ */
+function fillSidebar(locations) {
+    const list = document.getElementById('locationsList');
+    list.innerHTML = '';
+
+    locations.forEach(location => {
+        const li = document.createElement('li');
+        li.textContent = location.name;
+        li.addEventListener('click', () => {
+            openPopup(location);
+        });
+        list.appendChild(li);
+    });
+}
+
+// ==================== 
+// EVENT-LISTENER
+// ====================
+
+/**
+ * Close-Button im Pop-UP
+ */
+document.getElementById('closePopup').addEventListener('click', closePopup);
+
+/**
+ * Overlay klicken = Pop-UP schließen
+ */
+document.querySelector('.popup-overlay').addEventListener('click', closePopup);
+
+// ==================== 
+// HAUPTFUNKTION: ALLES STARTEN
+// ====================
+
+// ====================
+// DATEN VON SUPABASE LADEN
+// ====================
+
+async function loadLocations() {
+    try {
+        const url = `${SUPABASE_URL}/rest/v1/locations?select=*,npcs(*),establishments(*)&apikey=${SUPABASE_KEY}`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error(`Supabase antwortet mit Status ${response.status}`);
+        }
+
+        const locations = await response.json();
+        console.log('Orte aus Supabase:', locations);
+        return locations;
+
+    } catch (error) {
+        console.error('Fehler beim Laden der Orte:', error);
+        alert('Die Orte konnten leider nicht geladen werden. Bitte versuche es später noch einmal.');
+        return [];
+    }
+}
+
+/**
+ * DOMContentLoaded:
+ * Wartet, bis HTML vollständig geladen ist,
+ * DANN werden alle JS-Funktionen ausgeführt
+ */
+document.addEventListener('DOMContentLoaded', async () => {
+    console.log('🗺️ Weltkarte wird geladen...');
+
+    // 1. Karte initialisieren
+    const map = initMap();
+
+    // HILFSWERKZEUG: Koordinaten-Finder (später wieder entfernen)
+    map.on('click', (event) => {
+        const y = Math.round(event.latlng.lat);
+        const x = Math.round(event.latlng.lng);
+        console.log(`pixel_x: ${x}, pixel_y: ${y}`);
+    });
+
+    // 2. Orte von Supabase laden (und warten, bis sie da sind)
+    const locations = await loadLocations();
+
+    // 3. Marker platzieren
+    addMarkers(map, locations);
+
+    // 4. Sidebar füllen
+    fillSidebar(locations);
+
+    console.log('✅ Weltkarte erfolgreich geladen!');
+});
+
+// ==================== 
+// KONZEPT-ERKLÄRUNG
+// ====================
+
+/*
+
+█ L.circleMarker([lat, lng], options)
+  ├─ Erstellt einen Kreis-Marker an Koordinaten
+  └─ options: radius, color, fillColor, etc.
+
+█ marker.on('click', callback)
+  ├─ Event-Listener: "wenn Marker geklickt wird"
+  └─ callback wird ausgeführt
+
+█ document.getElementById('id')
+  ├─ Findet HTML-Element mit dieser ID
+  └─ Dann können wir Inhalt ändern
+
+█ element.classList.add/remove('class')
+  ├─ Fügt/entfernt CSS-Klasse hinzu
+  └─ 'hidden' Klasse = element.display = none
+
+█ DOMContentLoaded-Event
+  ├─ Wartet, bis HTML vollständig geladen
+  └─ DANN JavaScript ausführen (wichtig!)
+
+*/
