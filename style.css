@@ -130,6 +130,14 @@ body {
     margin-bottom: 15px;
 }
 
+.panel-image {
+    display: block;
+    width: 100%;                            /* so breit wie das Panel */
+    border: 2px solid var(--gold-accent);   /* goldener Rahmen */
+    border-radius: 6px;                     /* abgerundete Ecken */
+    margin-bottom: 15px;                    /* Abstand zur Beschreibung */
+}
+
 .panel-close {
     position: absolute;
     top: 15px;

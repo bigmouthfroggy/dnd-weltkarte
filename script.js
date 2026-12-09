@@ -119,6 +119,16 @@ function openPopup(location) {
     document.getElementById('popupTitle').textContent = location.name;
     document.getElementById('popupDescription').textContent = location.description;
 
+    // Ortsbild anzeigen (falls vorhanden)
+    const bild = document.getElementById('popupImage');
+    if (location.image_url) {
+        bild.src = location.image_url;
+        bild.alt = `Bild von ${location.name}`;
+        bild.classList.remove('hidden');
+    } else {
+        bild.classList.add('hidden');
+    }
+
     // NPCs-Liste füllen
     const npcsList = document.getElementById('popupNpcs');
     npcsList.innerHTML = '';
