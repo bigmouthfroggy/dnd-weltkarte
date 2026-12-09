@@ -75,6 +75,10 @@ function initMap() {
  */
 function addMarkers(map, locations) {
     locations.forEach(location => {
+                // Orte ohne Koordinaten überspringen (noch kein Punkt auf der Karte)
+        if (location.pixel_x === null || location.pixel_y === null) {
+            return;
+        }
         // Marker erstellen
         const marker = L.circleMarker(
             [location.pixel_y, location.pixel_x],  // Koordinaten
@@ -263,7 +267,7 @@ document.getElementById('backToList').addEventListener('click', showList);
 
 async function loadLocations() {
     try {
-        const url = `${SUPABASE_URL}/rest/v1/locations?select=*,npcs(*),establishments(*)&apikey=${SUPABASE_KEY}`;
+        const url = `${SUPABASE_URL}/rest/v1/locations?select=*,npcs(*),establishments(*)&order=name&apikey=${SUPABASE_KEY}`;
         const response = await fetch(url);
 
         if (!response.ok) {
