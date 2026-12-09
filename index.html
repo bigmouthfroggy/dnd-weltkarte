@@ -12,46 +12,43 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Header -->
+    <!-- Header (schmal) -->
     <header class="header">
         <h1>🗺️ Weltkarte – Drakoria</h1>
-        <p>Erkunde die Welt deiner D&D-Kampagne</p>
+        <button id="openPanel" class="panel-button">☰ Orte</button>
     </header>
 
-    <!-- Main Container -->
-    <main class="container">
+    <!-- Hauptbereich: Karte + schwebendes Panel -->
+    <main class="map-wrapper">
         <!-- Karte -->
-        <div id="map" class="map-container"></div>
-        
-        <!-- Sidebar mit Info -->
-        <aside class="sidebar">
-            <h3>Orte</h3>
-            <ul id="locationsList" class="locations-list"></ul>
+        <div id="map"></div>
+
+        <!-- Seitenpanel (am Anfang versteckt) -->
+        <aside id="panel" class="panel hidden">
+            <button id="closePanel" class="panel-close">✕</button>
+
+            <!-- Ansicht 1: Liste aller Orte -->
+            <div id="panelList">
+                <h2>Orte</h2>
+                <ul id="locationsList" class="locations-list"></ul>
+            </div>
+
+            <!-- Ansicht 2: Details zu einem Ort (am Anfang versteckt) -->
+            <div id="panelDetails" class="hidden">
+                <button id="backToList" class="panel-back">← Alle Orte</button>
+                <h2 id="popupTitle">Ortname</h2>
+                <p id="popupDescription"></p>
+
+                <h3 class="popup-section">Lokale</h3>
+                <ul id="popupEstablishments" class="npcs-list"></ul>
+
+                <h3 class="popup-section">NPCs</h3>
+                <ul id="popupNpcs" class="npcs-list"></ul>
+            </div>
+
+            <p class="panel-footer">&copy; 2026 D&D Weltkarte | Kampagne: Drakoria</p>
         </aside>
     </main>
-
-    <!-- Dunkler Hintergrund hinter dem Pop-up -->
-    <div class="popup-overlay hidden"></div>
-
-    <!-- Pop-Up für Ort-Details -->
-    <div id="popup" class="popup hidden">
-        <div class="popup-content">
-            <button class="popup-close" id="closePopup">✕</button>
-            <h2 id="popupTitle">Ortname</h2>
-            <p id="popupDescription">Beschreibung</p>
-
-            <h3 class="popup-section">Lokale</h3>
-            <ul id="popupEstablishments" class="npcs-list"></ul>
-
-            <h3 class="popup-section">NPCs</h3>
-            <ul id="popupNpcs" class="npcs-list"></ul>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <p>&copy; 2026 D&D Weltkarte | Kampagne: Drakoria</p>
-    </footer>
 
     <!-- Leaflet JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>

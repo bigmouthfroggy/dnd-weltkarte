@@ -38,9 +38,10 @@ function initMap() {
     const map = L.map('map', {
         crs: L.CRS.Simple,  // Wichtig: einfaches 2D-Koordinatensystem
         maxZoom: 2,  // max. 4-fach vergrössern, sonst wird das Bild verpixelt
-        minZoom: -2  // negative Zoomstufen = herauszoomen (bei L.CRS.Simple erlaubt)
+        minZoom: -2,  // negative Zoomstufen = herauszoomen (bei L.CRS.Simple erlaubt)
+        zoomSnap: 0.25  // Zoom in Vierterschritten statt nur ganzen Stufen
     });
-
+    
     // Grösse des Kartenbilds in Pixeln
     // Anpassung: Bei einem anderen Kartenbild nur diese zwei Zahlen ändern!
     const imageWidth = 1438;
@@ -53,7 +54,8 @@ function initMap() {
     L.imageOverlay('images/drakoria-karte.png', bounds).addTo(map);
 
     // Ganze Karte anzeigen und verhindern, dass man sie aus dem Bild schiebt
-    map.fitBounds(bounds);
+    const startZoom = map.getBoundsZoom(bounds, true);  // Zoom, bei dem die Karte den Bildschirm ganz ausfüllt
+    map.setView([imageHeight / 2, imageWidth / 2], startZoom);  // Mitte der Karte, mit diesem Zoom
     map.setMaxBounds(bounds);
 
     return map;
@@ -155,20 +157,38 @@ function openPopup(location) {
         lokaleList.appendChild(li);
     }
 
-    // Pop-UP sichtbar machen
-    document.getElementById('popup').classList.remove('hidden');
-    document.querySelector('.popup-overlay').classList.remove('hidden');
+    // Panel öffnen und Detail-Ansicht zeigen
+    showDetails();
 }
 
-/**
- * Schließt das Pop-UP
- */
-function closePopup() {
-    document.getElementById('popup').classList.add('hidden');
-    document.querySelector('.popup-overlay').classList.add('hidden');
+// ====================
+// PANEL STEUERN
+// ====================
+
+// Panel sichtbar machen
+function openPanel() {
+    document.getElementById('panel').classList.remove('hidden');
+}
+
+// Panel verstecken
+function closePanel() {
+    document.getElementById('panel').classList.add('hidden');
     currentLocation = null;
 }
 
+// Ansicht 1: Liste aller Orte zeigen
+function showList() {
+    document.getElementById('panelDetails').classList.add('hidden');
+    document.getElementById('panelList').classList.remove('hidden');
+    openPanel();
+}
+
+// Ansicht 2: Details eines Orts zeigen
+function showDetails() {
+    document.getElementById('panelList').classList.add('hidden');
+    document.getElementById('panelDetails').classList.remove('hidden');
+    openPanel();
+}
 // ==================== 
 // SIDEBAR FÜLLEN
 // ====================
@@ -195,15 +215,14 @@ function fillSidebar(locations) {
 // EVENT-LISTENER
 // ====================
 
-/**
- * Close-Button im Pop-UP
- */
-document.getElementById('closePopup').addEventListener('click', closePopup);
+// Knopf "☰ Orte" im Header → Liste zeigen
+document.getElementById('openPanel').addEventListener('click', showList);
 
-/**
- * Overlay klicken = Pop-UP schließen
- */
-document.querySelector('.popup-overlay').addEventListener('click', closePopup);
+// Knopf "✕" im Panel → Panel schliessen
+document.getElementById('closePanel').addEventListener('click', closePanel);
+
+// Knopf "← Alle Orte" → zurück zur Liste
+document.getElementById('backToList').addEventListener('click', showList);
 
 // ==================== 
 // HAUPTFUNKTION: ALLES STARTEN
