@@ -225,6 +225,15 @@ body {
     font-family: 'Cinzel', serif;
 }
 
+summary {
+    cursor: pointer;   /* Hand-Symbol beim Drüberfahren = "anklickbar" */
+}
+
+.panel .details-text {
+    margin: 10px 0 0;  /* etwas Abstand zum Namen */
+    font-size: 0.95em;
+}
+
 /* ==================== */
 /* HANDY (schmal)       */
 /* ==================== */

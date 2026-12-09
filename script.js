@@ -123,7 +123,20 @@ function openPopup(location) {
 
         location.npcs.forEach(npc => {
             const li = document.createElement('li');
-            li.innerHTML = `<strong>${npc.name}</strong> (${npc.race})`;
+            const titel = `<strong>${npc.name}</strong> (${npc.race})`;
+
+            if (npc.description) {
+                // Mit Zusatzinfos: aufklappbar
+                li.innerHTML = `
+                    <details>
+                        <summary>${titel}</summary>
+                        <p class="details-text">${npc.description}</p>
+                    </details>`;
+            } else {
+                // Ohne Zusatzinfos: nur der Name
+                li.innerHTML = titel;
+            }
+
             npcsList.appendChild(li);
         });
     } else {
@@ -140,15 +153,31 @@ function openPopup(location) {
         location.establishments.forEach(lokal => {
             const li = document.createElement('li');
 
-            let text = `<strong>${lokal.name}</strong>`;
+            // Titel: Name + (Typ)
+            let titel = `<strong>${lokal.name}</strong>`;
             if (lokal.type) {
-                text += ` (${lokal.type})`;
-            }
-            if (lokal.description) {
-                text += ` – ${lokal.description}`;
+                titel += ` (${lokal.type})`;
             }
 
-            li.innerHTML = text;
+            // Alle NPCs heraussuchen, die zu diesem Lokal gehören
+            const leute = location.npcs.filter(npc => npc.establishment_id === lokal.id);
+
+            if (lokal.description || leute.length > 0) {
+                // Mit Zusatzinfos: aufklappbar
+                let inhalt = '';
+                if (lokal.description) {
+                    inhalt += `<p class="details-text">${lokal.description}</p>`;
+                }
+                if (leute.length > 0) {
+                    const namen = leute.map(npc => npc.name).join(', ');
+                    inhalt += `<p class="details-text">👥 ${namen}</p>`;
+                }
+                li.innerHTML = `<details><summary>${titel}</summary>${inhalt}</details>`;
+            } else {
+                // Ohne Zusatzinfos: nur der Titel
+                li.innerHTML = titel;
+            }
+
             lokaleList.appendChild(li);
         });
     } else {
