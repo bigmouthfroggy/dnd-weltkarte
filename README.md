@@ -21,6 +21,7 @@ Eine interaktive Weltkarte für D&D-Kampagnen mit Supabase-Datenbank – und gle
 - 💾 Alle Inhalte kommen aus einer PostgreSQL-Datenbank (Supabase) – **kein Code nötig, um neue Orte einzutragen**
 - 🔒 Datenbank geschützt mit Row Level Security (Besucher dürfen nur lesen)
 - 📱 Responsive: auf dem Handy füllt das Panel den ganzen Bildschirm
+- 🌫️ Fog of War: Nur die Umgebung eingetragener Orte ist sichtbar, der Rest der Karte ist verschleiert (Sichtschutz gegen Spoiler)
 
 ---
 
@@ -183,7 +184,7 @@ const SUPABASE_KEY = 'sb_publishable_...';
 
 ### 6. Eigenes Kartenbild einsetzen
 1. Bild in den Ordner `images/` legen
-2. In `script.js`, Funktion `initMap()`, Dateinamen und Bildgrösse (in Pixeln) anpassen:
+2. In `script.js` oben `imageWidth` und `imageHeight` anpassen und den Dateinamen an **zwei** Stellen ändern: in `initMap()` und in `addFog()`
 
 ```javascript
 const imageWidth = 1438;   // Breite deines Bildes
@@ -192,9 +193,9 @@ L.imageOverlay('images/drakoria-karte.png', bounds).addTo(map);
 ```
 
 ### 7. Orte eintragen (mit dem Koordinaten-Finder)
-1. `index.html` im Browser öffnen (Doppelklick genügt)
-2. Entwicklertools öffnen (**F12**) → Tab **Konsole**
-3. Auf der Karte auf die gewünschte Stelle klicken – in der Konsole erscheint z.B. `pixel_x: 1068, pixel_y: 500`
+1. `index.html` lokal im Browser öffnen (Doppelklick). Der Nebel ist dann automatisch ausgeschaltet
+2. Auf der Karte auf die gewünschte Stelle klicken
+3. Ein kleines Fenster zeigt die Koordinaten, z.B. `pixel_x: 1068` und `pixel_y: 500`
 4. Diese Werte in Supabase in der Tabelle `locations` bei `pixel_x` und `pixel_y` eintragen
 5. Seite neu laden (**F5**) – der neue Ort erscheint auf der Karte und in der Liste
 
