@@ -31,7 +31,7 @@ html, body {
 
 body {
     font-family: 'Lora', serif;
-    background: #4C6E7F;  /* Meeresfarbe vom Kartenrand */
+    background:  var(--dark-bg);
     color: var(--text-dark);
     display: flex;
     flex-direction: column;
@@ -92,7 +92,7 @@ body {
 #map {
     position: absolute;
     inset: 0;
-    background: var(--dark-bg);
+    background: #3B5764;
 }
 
 /* ==================== */

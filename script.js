@@ -20,6 +20,10 @@ const SUPABASE_KEY = 'sb_publishable_woiWE5TKVbXTSzPtKi7lFw_Jce70IrT';
 // ====================
 
 let currentLocation = null;
+    // Grösse des Kartenbilds in Pixeln
+    // Anpassung: Bei einem anderen Kartenbild nur diese zwei Zahlen ändern!
+    const imageWidth = 1438;
+    const imageHeight = 1094;
 
 // ==================== 
 // LEAFLET-KARTE INITIALISIEREN
@@ -42,10 +46,6 @@ function initMap() {
         zoomSnap: 0.25  // Zoom in Vierterschritten statt nur ganzen Stufen
     });
     
-    // Grösse des Kartenbilds in Pixeln
-    // Anpassung: Bei einem anderen Kartenbild nur diese zwei Zahlen ändern!
-    const imageWidth = 1438;
-    const imageHeight = 1094;
 
     // Kartengrenzen: von [0, 0] bis [Höhe, Breite] – Reihenfolge bei Leaflet: [y, x]
     const bounds = [[0, 0], [imageHeight, imageWidth]];
@@ -59,6 +59,47 @@ function initMap() {
     map.setMaxBounds(bounds);
 
     return map;
+}
+
+// ====================
+// NEBEL (FOG OF WAR)
+// ====================
+
+function addFog(map, locations) {
+    // Nur Orte mit Koordinaten verwenden
+    const orte = locations.filter(location => location.pixel_x !== null && location.pixel_y !== null);
+
+    // Für jeden Ort einen Kreis erstellen (r = Grösse)
+    const kreise = orte.map(location =>
+        `<circle cx="${location.pixel_x}" cy="${imageHeight - location.pixel_y}" r="100" fill="url(#weicherRand)" />`
+    ).join('');
+
+    // Leere SVG-Grafik in der Grösse der Karte
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${imageWidth} ${imageHeight}`);
+
+    // Inhalt: weicher Rand, Schablone, Nebel
+    svg.innerHTML = `
+        <defs>
+            <radialGradient id="weicherRand">
+                <stop offset="60%" stop-color="black" />
+                <stop offset="100%" stop-color="black" stop-opacity="0" />
+            </radialGradient>
+            <filter id="unscharf">
+                <feGaussianBlur stdDeviation="7" />
+            </filter>
+            <mask id="nebelMaske">
+                <rect width="100%" height="100%" fill="white" />
+                ${kreise}
+            </mask>
+        </defs>
+        <g mask="url(#nebelMaske)">
+            <rect width="100%" height="100%" fill="#4C6E7F" />
+            <image href="images/drakoria-karte.png" width="${imageWidth}" height="${imageHeight}" filter="url(#unscharf)" />
+            <rect width="100%" height="100%" fill="#1C2B33" fill-opacity="0.35" />
+        </g>`;
+    // Nebel auf die Karte legen
+    L.svgOverlay(svg, [[0, 0], [imageHeight, imageWidth]]).addTo(map);
 }
 
 // ==================== 
@@ -305,16 +346,31 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 1. Karte initialisieren
     const map = initMap();
+    document.getElementById('map').style.visibility = 'hidden';  // Karte verstecken, bis alles bereit ist
 
-    // HILFSWERKZEUG: Koordinaten-Finder (später wieder entfernen)
-    map.on('click', (event) => {
-        const y = Math.round(event.latlng.lat);
-        const x = Math.round(event.latlng.lng);
-        console.log(`pixel_x: ${x}, pixel_y: ${y}`);
-    });
+    // NEU: Bearbeitungsmodus, aktiv, wenn die Seite lokal auf dem Computer geöffnet ist
+    const bearbeiten = window.location.protocol === 'file:';
+
+    // GEÄNDERT: Koordinaten-Finder nur im Bearbeitungsmodus, Anzeige direkt auf der Karte
+    if (bearbeiten) {
+        map.on('click', (event) => {
+            const y = Math.round(event.latlng.lat);
+            const x = Math.round(event.latlng.lng);
+            L.popup()
+                .setLatLng(event.latlng)
+                .setContent(`pixel_x: ${x}<br>pixel_y: ${y}`)
+                .openOn(map);
+        });
+    }
 
     // 2. Orte von Supabase laden (und warten, bis sie da sind)
     const locations = await loadLocations();
+
+    // GEÄNDERT: Nebel über die Karte legen (ausser im Bearbeitungsmodus)
+    if (!bearbeiten) {
+        addFog(map, locations);
+    }
+    document.getElementById('map').style.visibility = 'visible';  // Alles bereit: Karte zeigen
 
     // 3. Marker platzieren
     addMarkers(map, locations);
