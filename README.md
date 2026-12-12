@@ -237,3 +237,6 @@ Das Kartenbild und die Inhalte der Welt Drakoria gehören zur Kampagne und sind 
 Fragen oder Ideen? Gerne ein [Issue auf GitHub](https://github.com/bigmouthfroggy/dnd-weltkarte/issues) öffnen.
 
 Happy adventuring! ⚔️🐉
+
+
+Erstellt mit KI (Claude Code, Haiku 4.5 & Opus 5.5)
